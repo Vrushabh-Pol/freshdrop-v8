@@ -1,0 +1,11 @@
+build/
+.dart_tool/
+.idea/
+*.iml
+android/.gradle/
+android/local.properties
+android/app/build/
+android/build/
+ios/Pods/
+ios/.symlinks/
+.DS_Store
