@@ -269,6 +269,15 @@ class _AppShellState extends State<AppShell> {
         },
         syncAuth: function(csrf) {
           return window.flutter_inappwebview?.callHandler('syncAuth', String(csrf || ''));
+        },
+        getAudioRoutes: function() {
+          return window.flutter_inappwebview?.callHandler('getAudioRoutes');
+        },
+        setAudioRoute: function(route) {
+          return window.flutter_inappwebview?.callHandler('setAudioRoute', String(route || 'speaker'));
+        },
+        resetAudioMode: function() {
+          return window.flutter_inappwebview?.callHandler('resetAudioMode');
         }
       };
       (function(){
@@ -352,7 +361,7 @@ class _AppShellState extends State<AppShell> {
                     allowUniversalAccessFromFileURLs: true,
                     transparentBackground: false,
                     supportZoom: false,
-                    userAgent: 'FreshDropFlutter/11.0',
+                    userAgent: 'FreshDropFlutter/12.0',
                   ),
                   onWebViewCreated: (c) {
                     _web = c;
@@ -401,6 +410,17 @@ class _AppShellState extends State<AppShell> {
                     c.addJavaScriptHandler(handlerName: 'syncAuth', callback: (args) async {
                       final csrf = args.isNotEmpty ? args[0].toString() : '';
                       await _syncBgService(csrf);
+                      return true;
+                    });
+                    c.addJavaScriptHandler(handlerName: 'getAudioRoutes', callback: (_) async {
+                      try { return await _native.invokeMethod('getAudioRoutes'); } catch (_) { return {'bluetooth': false, 'speaker': true, 'earpiece': true}; }
+                    });
+                    c.addJavaScriptHandler(handlerName: 'setAudioRoute', callback: (args) async {
+                      final route = args.isNotEmpty ? args[0].toString() : 'speaker';
+                      try { return await _native.invokeMethod('setAudioRoute', {'route': route}); } catch (_) { return false; }
+                    });
+                    c.addJavaScriptHandler(handlerName: 'resetAudioMode', callback: (_) async {
+                      try { await _native.invokeMethod('resetAudioMode'); } catch (_) {}
                       return true;
                     });
                   },

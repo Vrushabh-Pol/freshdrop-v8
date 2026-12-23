@@ -1,7 +1,7 @@
 name: freshdrop_app
 description: FreshDrop — Pure Water, Healthy Life (Customer, Delivery Partner & Admin Panel Flutter app for Android, iOS, Windows & macOS).
 publish_to: "none"
-version: 11.0.0+11
+version: 12.0.0+12
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
