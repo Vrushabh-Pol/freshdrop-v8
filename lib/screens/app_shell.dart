@@ -37,7 +37,11 @@ class _AppShellState extends State<AppShell> {
   double _ctlY = 120;
   bool _ctlPosReady = false;
 
-  String get _entryUrl => '${widget.serverUrl}/${widget.role == 'rider' ? 'rider' : 'customer'}/';
+  String get _entryUrl {
+    if (widget.role == 'admin') return '${widget.serverUrl}/admin/';
+    if (widget.role == 'rider') return '${widget.serverUrl}/rider/';
+    return '${widget.serverUrl}/customer/';
+  }
 
   @override
   void initState() {
@@ -67,8 +71,10 @@ class _AppShellState extends State<AppShell> {
         if (!isOff && _loadErr) _web?.reload();
       }
     });
-    _autoDetectGps();
-    _syncBgService('');
+    if (widget.role != 'admin') {
+      _autoDetectGps();
+      _syncBgService('');
+    }
   }
 
   Future<void> _loadControlPrefs() async {
@@ -97,6 +103,7 @@ class _AppShellState extends State<AppShell> {
   }
 
   Future<void> _syncBgService(String csrf) async {
+    if (widget.role == 'admin') return;
     try {
       await _native.invokeMethod('syncAuth', {
         'serverUrl': widget.serverUrl,
@@ -345,7 +352,7 @@ class _AppShellState extends State<AppShell> {
                     allowUniversalAccessFromFileURLs: true,
                     transparentBackground: false,
                     supportZoom: false,
-                    userAgent: 'FreshDropFlutter/10.0',
+                    userAgent: 'FreshDropFlutter/11.0',
                   ),
                   onWebViewCreated: (c) {
                     _web = c;

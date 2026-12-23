@@ -90,52 +90,49 @@ class _RoleScreenState extends State<RoleScreen> {
     String? bgImage,
   }) {
     return InkWell(
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.circular(22),
       onTap: onTap,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(22),
         child: Container(
           decoration: BoxDecoration(
             gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: gradient),
-            boxShadow: [BoxShadow(color: gradient.last.withValues(alpha: 0.35), blurRadius: 20, offset: const Offset(0, 10))],
+            boxShadow: [BoxShadow(color: gradient.last.withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 8))],
           ),
           child: Stack(
             children: [
               if (bgImage != null)
                 Positioned.fill(
-                  child: Opacity(
-                    opacity: 0.22,
-                    child: Image.asset(bgImage, fit: BoxFit.cover),
-                  ),
+                  child: Opacity(opacity: 0.24, child: Image.asset(bgImage, fit: BoxFit.cover)),
                 ),
               Padding(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
                 child: Row(
                   children: [
                     Container(
-                      width: 62,
-                      height: 62,
-                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.22), borderRadius: BorderRadius.circular(18)),
-                      child: Icon(icon, color: Colors.white, size: 32),
+                      width: 54,
+                      height: 54,
+                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.22), borderRadius: BorderRadius.circular(16)),
+                      child: Icon(icon, color: Colors.white, size: 28),
                     ),
-                    const SizedBox(width: 16),
+                    const SizedBox(width: 14),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                             decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.25), borderRadius: BorderRadius.circular(99)),
-                            child: Text(badge, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800)),
+                            child: Text(badge, style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w800)),
                           ),
-                          const SizedBox(height: 6),
-                          Text(title, style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
-                          const SizedBox(height: 3),
-                          Text(subtitle, style: TextStyle(color: Colors.white.withValues(alpha: 0.92), fontSize: 12.5)),
+                          const SizedBox(height: 5),
+                          Text(title, style: const TextStyle(color: Colors.white, fontSize: 17.5, fontWeight: FontWeight.w800)),
+                          const SizedBox(height: 2),
+                          Text(subtitle, style: TextStyle(color: Colors.white.withValues(alpha: 0.92), fontSize: 12)),
                         ],
                       ),
                     ),
-                    const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white, size: 20),
+                    const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white, size: 18),
                   ],
                 ),
               ),
@@ -149,103 +146,90 @@ class _RoleScreenState extends State<RoleScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        width: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFFEAF4FF), Color(0xFFFFFFFF)],
-          ),
-        ),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(22),
-            child: Column(
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        Image.asset('assets/images/logo.png', width: 38, height: 38),
-                        const SizedBox(width: 10),
-                        const Text('FreshDrop', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Color(0xFF002E6E))),
-                      ],
-                    ),
-                    IconButton(
-                      onPressed: _editServer,
-                      tooltip: 'Server URL Settings',
-                      icon: const Icon(Icons.settings_outlined, color: Color(0xFF002E6E)),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 18),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(22),
-                  child: Stack(
-                    alignment: Alignment.bottomLeft,
-                    children: [
-                      Image.asset('assets/images/hero.jpg', height: 155, width: double.infinity, fit: BoxFit.cover),
-                      Container(
-                        height: 155,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [Colors.transparent, const Color(0xFF002E6E).withValues(alpha: 0.78)],
-                          ),
-                        ),
-                      ),
-                      const Padding(
-                        padding: EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Choose How to Continue', style: TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w800)),
-                            Text('20L Jars • Bottles • Tankers • Live Map & Masked Calls', style: TextStyle(color: Colors.white70, fontSize: 12)),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 24),
-                _roleCard(
-                  badge: 'ORDER WATER',
-                  title: 'Login as Customer',
-                  subtitle: 'Order 20L jars, bottles, tankers, Lucky Draw, live chat & track deliveries.',
-                  icon: Icons.water_drop_rounded,
-                  gradient: const [Color(0xFF06ABFF), Color(0xFF005BD1)],
-                  onTap: () => _pickRole('customer'),
-                  bgImage: 'assets/images/hero.jpg',
-                ),
-                const SizedBox(height: 16),
-                _roleCard(
-                  badge: 'DELIVERY PARTNER',
-                  title: 'Use as Driver / Rider',
-                  subtitle: 'View pending orders, navigate maps, attendance calendar & collect OTP.',
-                  icon: Icons.delivery_dining_rounded,
-                  gradient: const [Color(0xFF10B981), Color(0xFF047857)],
-                  onTap: () => _pickRole('rider'),
-                  bgImage: 'assets/images/rider_banner.jpg',
-                ),
-                const Spacer(),
-                Text(
-                  'Server: $_serverUrl',
-                  style: const TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 4),
-                const Text(
-                  'Switch roles anytime from Profile / Settings inside the app.',
-                  style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8)),
-                  textAlign: TextAlign.center,
-                ),
-              ],
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset('assets/images/splash_bg.jpg', fit: BoxFit.cover),
+          Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  const Color(0xFF011B44).withValues(alpha: 0.62),
+                  const Color(0xFF011638).withValues(alpha: 0.92),
+                ],
+              ),
             ),
           ),
-        ),
+          SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: MediaQuery.of(context).size.height - 90),
+                child: Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.asset('assets/images/logo.png', width: 38, height: 38)),
+                            const SizedBox(width: 10),
+                            const Text('FreshDrop', style: TextStyle(fontSize: 23, fontWeight: FontWeight.w800, color: Colors.white)),
+                          ],
+                        ),
+                        IconButton(
+                          onPressed: _editServer,
+                          tooltip: 'Server URL Settings',
+                          icon: const Icon(Icons.settings_outlined, color: Colors.white),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+                    const Text('Choose Your Workspace', style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800), textAlign: TextAlign.center),
+                    const SizedBox(height: 4),
+                    Text('Customer App • Delivery Partner • Admin Control Panel', style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 12.5), textAlign: TextAlign.center),
+                    const SizedBox(height: 22),
+                    _roleCard(
+                      badge: 'ORDER WATER',
+                      title: 'Customer App',
+                      subtitle: 'Order jars, bottles, tankers, live map & P2P masked calls.',
+                      icon: Icons.water_drop_rounded,
+                      gradient: const [Color(0xFF06ABFF), Color(0xFF005BD1)],
+                      onTap: () => _pickRole('customer'),
+                      bgImage: 'assets/images/hero.jpg',
+                    ),
+                    const SizedBox(height: 14),
+                    _roleCard(
+                      badge: 'DELIVERY PARTNER',
+                      title: 'Driver / Rider App',
+                      subtitle: 'Orders, full-screen route map, attendance, OTP & masked call.',
+                      icon: Icons.delivery_dining_rounded,
+                      gradient: const [Color(0xFF10B981), Color(0xFF047857)],
+                      onTap: () => _pickRole('rider'),
+                      bgImage: 'assets/images/rider_banner.jpg',
+                    ),
+                    const SizedBox(height: 14),
+                    _roleCard(
+                      badge: 'DESKTOP & MOBILE',
+                      title: 'Admin Management Panel',
+                      subtitle: 'Live fleet map, GST invoices, branding, riders & analytics.',
+                      icon: Icons.admin_panel_settings_rounded,
+                      gradient: const [Color(0xFF6366F1), Color(0xFF312E81)],
+                      onTap: () => _pickRole('admin'),
+                      bgImage: 'assets/images/splash_bg.jpg',
+                    ),
+                    const SizedBox(height: 22),
+                    Text('Server: $_serverUrl', style: const TextStyle(fontSize: 11.5, color: Colors.white70), overflow: TextOverflow.ellipsis),
+                    const SizedBox(height: 4),
+                    const Text('Switch workspaces anytime from Profile / Settings.', style: TextStyle(fontSize: 11, color: Colors.white54), textAlign: TextAlign.center),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

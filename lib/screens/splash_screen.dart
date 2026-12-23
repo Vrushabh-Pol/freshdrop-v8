@@ -29,7 +29,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   void initState() {
     super.initState();
     _ctl = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100))..repeat(reverse: true);
-    _pulse = Tween<double>(begin: 0.92, end: 1.08).animate(CurvedAnimation(parent: _ctl, curve: Curves.easeInOut));
+    _pulse = Tween<double>(begin: 0.94, end: 1.07).animate(CurvedAnimation(parent: _ctl, curve: Curves.easeInOut));
     HapticFeedback.lightImpact();
     _loadCachedBranding();
     _boot();
@@ -65,22 +65,16 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
             final prefs = await SharedPreferences.getInstance();
             await prefs.setString('fd_brand_name', name);
             await prefs.setString('fd_brand_tag', tag);
-            if (icon != null && icon.startsWith('http') && !icon.toLowerCase().endsWith('.svg')) {
-              await prefs.setString('fd_brand_icon', icon);
-            } else {
-              await prefs.remove('fd_brand_icon');
-            }
-            if (splash != null && splash.startsWith('http') && !splash.toLowerCase().endsWith('.svg')) {
-              await prefs.setString('fd_brand_splash', splash);
-            } else {
-              await prefs.remove('fd_brand_splash');
-            }
+            final validIcon = icon != null && icon.startsWith('http') && !icon.toLowerCase().endsWith('.svg');
+            final validSplash = splash != null && splash.startsWith('http') && !splash.toLowerCase().endsWith('.svg');
+            if (validIcon) { await prefs.setString('fd_brand_icon', icon); } else { await prefs.remove('fd_brand_icon'); }
+            if (validSplash) { await prefs.setString('fd_brand_splash', splash); } else { await prefs.remove('fd_brand_splash'); }
             if (mounted) {
               setState(() {
                 _storeName = name;
                 _storeTagline = tag;
-                _iconUrl = (icon != null && icon.startsWith('http') && !icon.toLowerCase().endsWith('.svg')) ? icon : null;
-                _splashUrl = (splash != null && splash.startsWith('http') && !splash.toLowerCase().endsWith('.svg')) ? splash : null;
+                _iconUrl = validIcon ? icon : null;
+                _splashUrl = validSplash ? splash : null;
               });
             }
           }
@@ -94,7 +88,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     final prefs = await SharedPreferences.getInstance();
     final serverUrl = (prefs.getString('fd_server_url') ?? kDefaultServerUrl).replaceAll(RegExp(r'/+$'), '');
     await Future.wait([
-      Future.delayed(const Duration(milliseconds: 1900)),
+      Future.delayed(const Duration(milliseconds: 2000)),
       _refreshBranding(serverUrl),
     ]);
     final permsDone = prefs.getBool('fd_perms_done') ?? false;
@@ -112,7 +106,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     Navigator.of(context).pushReplacement(PageRouteBuilder(
       pageBuilder: (_, __, ___) => next,
       transitionsBuilder: (_, anim, __, child) => FadeTransition(opacity: anim, child: child),
-      transitionDuration: const Duration(milliseconds: 350),
+      transitionDuration: const Duration(milliseconds: 380),
     ));
   }
 
@@ -128,24 +122,27 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
       body: Stack(
         fit: StackFit.expand,
         children: [
+          // Full-screen HD image background (admin-editable live via /api/branding.php)
+          (_splashUrl != null && _splashUrl!.isNotEmpty)
+              ? Image.network(
+                  _splashUrl!,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => Image.asset('assets/images/splash_bg.jpg', fit: BoxFit.cover),
+                )
+              : Image.asset('assets/images/splash_bg.jpg', fit: BoxFit.cover),
           Container(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFF012B68), Color(0xFF007FFD), Color(0xFF06ABFF)],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  const Color(0xFF011B44).withValues(alpha: 0.42),
+                  const Color(0xFF0047AB).withValues(alpha: 0.56),
+                  const Color(0xFF011638).withValues(alpha: 0.88),
+                ],
               ),
             ),
           ),
-          if (_splashUrl != null && _splashUrl!.isNotEmpty)
-            Opacity(
-              opacity: 0.24,
-              child: Image.network(
-                _splashUrl!,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-              ),
-            ),
           SafeArea(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -153,18 +150,19 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                 ScaleTransition(
                   scale: _pulse,
                   child: Container(
-                    width: 122,
-                    height: 122,
+                    width: 126,
+                    height: 126,
                     decoration: BoxDecoration(
-                      shape: BoxShape.circle,
+                      borderRadius: BorderRadius.circular(36),
                       color: Colors.white.withValues(alpha: 0.16),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.45), width: 2.5),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.5), width: 2.2),
                       boxShadow: [
-                        BoxShadow(color: const Color(0xFF06ABFF).withValues(alpha: 0.5), blurRadius: 36, spreadRadius: 6),
+                        BoxShadow(color: const Color(0xFF06ABFF).withValues(alpha: 0.48), blurRadius: 38, spreadRadius: 6),
                       ],
                     ),
-                    padding: const EdgeInsets.all(20),
-                    child: ClipOval(
+                    padding: const EdgeInsets.all(16),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(22),
                       child: (_iconUrl != null && _iconUrl!.isNotEmpty)
                           ? Image.network(
                               _iconUrl!,
@@ -178,22 +176,22 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                 const SizedBox(height: 24),
                 Text(
                   _storeName,
-                  style: const TextStyle(color: Colors.white, fontSize: 38, fontWeight: FontWeight.w800, letterSpacing: -0.5),
+                  style: const TextStyle(color: Colors.white, fontSize: 40, fontWeight: FontWeight.w800, letterSpacing: -0.6, shadows: [Shadow(color: Colors.black38, blurRadius: 14, offset: Offset(0, 4))]),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   _storeTagline,
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 15, fontWeight: FontWeight.w500),
+                  style: TextStyle(color: Colors.white.withValues(alpha: 0.94), fontSize: 15.5, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 44),
                 SizedBox(
-                  width: 140,
+                  width: 154,
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(99),
                     child: const LinearProgressIndicator(
                       minHeight: 5,
                       backgroundColor: Colors.white24,
-                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                      valueColor: AlwaysStoppedAnimation<Color>(Color(0xFFFFD417)),
                     ),
                   ),
                 ),
