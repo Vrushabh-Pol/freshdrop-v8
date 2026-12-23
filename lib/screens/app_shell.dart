@@ -344,7 +344,8 @@ class _AppShellState extends State<AppShell> {
                     allowFileAccessFromFileURLs: true,
                     allowUniversalAccessFromFileURLs: true,
                     transparentBackground: false,
-                    userAgent: 'FreshDropFlutter/9.0',
+                    supportZoom: false,
+                    userAgent: 'FreshDropFlutter/10.0',
                   ),
                   onWebViewCreated: (c) {
                     _web = c;
