@@ -118,87 +118,124 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
 
   @override
   Widget build(BuildContext context) {
+    final heroWidget = (_splashUrl != null && _splashUrl!.isNotEmpty)
+        ? Image.network(
+            _splashUrl!,
+            fit: BoxFit.contain,
+            errorBuilder: (_, __, ___) => Image.asset('assets/images/water_splash_sky.jpg', fit: BoxFit.contain),
+          )
+        : Image.asset('assets/images/water_splash_sky.jpg', fit: BoxFit.contain);
+
     return Scaffold(
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          // Full-screen HD image background (admin-editable live via /api/branding.php)
-          (_splashUrl != null && _splashUrl!.isNotEmpty)
-              ? Image.network(
-                  _splashUrl!,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Image.asset('assets/images/splash_bg.jpg', fit: BoxFit.cover),
-                )
-              : Image.asset('assets/images/splash_bg.jpg', fit: BoxFit.cover),
-          Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  const Color(0xFF011B44).withValues(alpha: 0.42),
-                  const Color(0xFF0047AB).withValues(alpha: 0.56),
-                  const Color(0xFF011638).withValues(alpha: 0.88),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFFD8F0FF), Color(0xFFECF7FF), Colors.white],
+          ),
+        ),
+        child: Column(
+          children: [
+            Expanded(
+              child: SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 18, 18, 8),
+                  child: Center(
+                    child: ScaleTransition(
+                      scale: _pulse,
+                      child: heroWidget,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Container(
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(36)),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF0284C7).withValues(alpha: 0.12),
+                    blurRadius: 36,
+                    offset: const Offset(0, -10),
+                  ),
+                ],
+              ),
+              padding: EdgeInsets.fromLTRB(26, 0, 26, 28 + MediaQuery.of(context).padding.bottom),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Transform.translate(
+                    offset: const Offset(0, -32),
+                    child: Container(
+                      width: 68,
+                      height: 68,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(22),
+                        border: Border.all(color: const Color(0xFFE0F2FE), width: 3),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF0284C7).withValues(alpha: 0.28),
+                            blurRadius: 22,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
+                      ),
+                      padding: const EdgeInsets.all(8),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(14),
+                        child: (_iconUrl != null && _iconUrl!.isNotEmpty)
+                            ? Image.network(
+                                _iconUrl!,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => Image.asset('assets/images/logo.png', fit: BoxFit.contain),
+                              )
+                            : Image.asset('assets/images/logo.png', fit: BoxFit.contain),
+                      ),
+                    ),
+                  ),
+                  Text(
+                    _storeName,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Color(0xFF06234D),
+                      fontSize: 32,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.6,
+                      height: 1.0,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    _storeTagline,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Color(0xFF0284C7),
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  SizedBox(
+                    width: 148,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(99),
+                      child: const LinearProgressIndicator(
+                        minHeight: 5,
+                        backgroundColor: Color(0xFFE0F2FE),
+                        valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF0284C7)),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
-          ),
-          SafeArea(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                ScaleTransition(
-                  scale: _pulse,
-                  child: Container(
-                    width: 126,
-                    height: 126,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(36),
-                      color: Colors.white.withValues(alpha: 0.16),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.5), width: 2.2),
-                      boxShadow: [
-                        BoxShadow(color: const Color(0xFF06ABFF).withValues(alpha: 0.48), blurRadius: 38, spreadRadius: 6),
-                      ],
-                    ),
-                    padding: const EdgeInsets.all(16),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(22),
-                      child: (_iconUrl != null && _iconUrl!.isNotEmpty)
-                          ? Image.network(
-                              _iconUrl!,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => Image.asset('assets/images/logo.png', fit: BoxFit.contain),
-                            )
-                          : Image.asset('assets/images/logo.png', fit: BoxFit.contain),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
-                Text(
-                  _storeName,
-                  style: const TextStyle(color: Colors.white, fontSize: 40, fontWeight: FontWeight.w800, letterSpacing: -0.6, shadows: [Shadow(color: Colors.black38, blurRadius: 14, offset: Offset(0, 4))]),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  _storeTagline,
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.94), fontSize: 15.5, fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(height: 44),
-                SizedBox(
-                  width: 154,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(99),
-                    child: const LinearProgressIndicator(
-                      minHeight: 5,
-                      backgroundColor: Colors.white24,
-                      valueColor: AlwaysStoppedAnimation<Color>(Color(0xFFFFD417)),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -1,29 +1,35 @@
-# FreshDrop v12 — Signed Universal APK & PHP/MySQL Web Panel
+# FreshDrop v13 — Signed Universal APK & PHP/MySQL Web Panel
 
 > Private repository for **FreshDrop — Pure Water, Healthy Life**.
 
-## Direct Downloads (v12)
+## Direct Downloads (v13)
 | File | Description | Direct Link |
 |---|---|---|
-| **`FreshDrop_Signed_v12.apk`** | **Single Universal Signed Android APK** (`com.freshdrop.app`, v12.0.0+12 — Native Bluetooth/Speaker/Earpiece audio routing!) | [Download APK](https://github.com/Vrushabh-Pol/freshdrop-v8/raw/main/downloads/FreshDrop_Signed_v12.apk) |
-| **`FreshDrop_Server_v12.zip`** | Complete PHP 8+ & MySQL Web Panel (Persistent WebRTC Audio, Slide-to-Answer, Live Scratch Canvas, Mobile Admin Map z-index fix, OTP Live 5s Auto-Refresh, Strict Login Security & Smooth Animations) | [Download Server ZIP](https://github.com/Vrushabh-Pol/freshdrop-v8/raw/main/downloads/FreshDrop_Server_v12.zip) |
+| **`FreshDrop_Signed_v13.apk`** | **Single Universal Signed Android APK** (`com.freshdrop.app`, v13.0.0+13 — Airy sky-blue water splash, Opus clear-voice P2P calling, Slide-to-Answer only, NO call notifications!) | [Download APK](https://github.com/Vrushabh-Pol/freshdrop-v8/raw/main/downloads/FreshDrop_Signed_v13.apk) |
+| **`FreshDrop_Server_v13.zip`** | Complete PHP 8+ & MySQL Web Panel (Customer Deposits & Jars tab, Admin SMTP + OTP Email Template editor, live 3-language EN/HI/MR auto-translator, dynamic favicon + `manifest.php`, deep-ocean Delivery Track UI, glossy Profiles, auto-GPS & auto-redirect after order) | [Download Server ZIP](https://github.com/Vrushabh-Pol/freshdrop-v8/raw/main/downloads/FreshDrop_Server_v13.zip) |
 
-## What's Fixed & New in v12
-- **Fixed Silent Received Call Audio (100% Audible!):**
-  - Moved `<audio id="fd-remote-audio-persist">` onto `document.body` (outside `#fd-call-ov`) so switching from Ringing → Connected never destroys `srcObject`!
-  - Explicitly unlocks & calls `.play()` inside the user gesture (`Slide to Answer` / `Accept`) and on `ontrack`, with mic constraint fallback.
-- **Native Bluetooth, Speaker & Earpiece Audio Routing:**
-  - Added native Android `AudioManager` routing (`MODE_IN_COMMUNICATION`, `setCommunicationDevice` on API 31+, `startBluetoothSco`/`isSpeakerphoneOn` on API 24–30) + Web `setSinkId` fallback.
-  - Added `BLUETOOTH` / `BLUETOOTH_CONNECT` permissions in `AndroidManifest.xml`.
-  - Call screen displays a 3-way **📱 Earpiece / 🔊 Speaker / 🎧 Bluetooth** selector (auto-detects & selects connected Bluetooth headset!).
-- **Modern Call Animations & Recording Notice:**
-  - Draggable green **Slide to Answer →** pill (plus Tap to Pick Up fallback), animated pulsing avatar rings, live bouncing equalizer bars, red hang-up button with bounce feedback, and visible **`● Calls may be recorded for quality & safety checks`** disclosure badge.
-- **Live Finger-Scratch Canvas Scratch Card:**
-  - Real metallic gold foil `<canvas>` modal — rub your finger or mouse to scratch away foil with live `%` progress, haptic vibration, peel fade & confetti burst!
-- **Admin Mobile Map Menu Fix:**
-  - Fixed z-index stacking (`.sidebar: 1200`, `.backdrop: 1150`, `.topbar: 1100`, isolated `#fleet-map` context) so opening the menu bar on mobile over the map always renders cleanly on top!
-- **Testing OTP Live Auto-Refresh:**
-  - **Admin → Settings → Testing OTP Monitor** now auto-refreshes every **5 seconds** with a `● LIVE 5s` badge, timestamp & manual `↻` button.
-- **Strict Login Security & Smooth Animations:**
-  - Tightened brute-force lockout to **5 tries / 15 min** across Customer, Rider & Admin logins, timing-safe dummy `password_verify` checks, and Admin login success/failure IP audit logging.
-  - Added smooth GPU-accelerated view/card/button transitions (respecting `prefers-reduced-motion`).
+## What's Fixed & New in v13
+- **Single Clean Call Answer Control + Zero Call Notifications:**
+  - Removed the duplicate **"Tap to Pick Up"** button on incoming calls — ONLY the green draggable **Slide to Answer →** slider + red Decline button remain.
+  - Stopped sending notifications when placing a call across `api/voice.php`, `fd_rtc.js`, `assets/notify.js`, and Android `FreshDropBgService.kt` (direct live ring only; Order & Chat notifications remain active).
+- **Clear-Voice Calling Audit & Opus FEC Tuning:**
+  - Added `preferOpusClearVoice(sdp)` (`stereo=0;useinbandfec=1;usedtx=0;maxaveragebitrate=48000;ptime=20`) on both Offer & Answer SDP.
+  - Added `cleanupPeer()` to prevent stale mic/stream leaks, `accepting` guard against concurrent accept/poll races, `defaultMuted = false`, and `onconnectionstatechange` audio replay.
+- **Simple Admin Tab — Customer Deposits & Jars:**
+  - New dedicated **🫙 Customer Deposits & Jars** tab under *Team & Finance* showing every customer's **Jars Held**, **Returned**, **Refundable Deposit (₹)**, **Orders / Last Order**, live KPI cards, search, `"Only holding jars"` filter, CSV export, `± Adjust` modal & 1-click WhatsApp reminder.
+- **Complete 3-Language Auto-Translator (`EN / हिं / मर`):**
+  - New `assets/js/fd_i18n_auto.js` using a fast offline dictionary + `MutationObserver` that automatically translates **past and future dynamically rendered text** across Customer, Rider & Admin panels with 1-tap `EN | हिं | मर` switchers.
+- **Airy Sky-Blue Water Splash & Onboarding Redesign:**
+  - Brand-new floating **20L Jar & Mineral Bottles** hero image (`water-splash-sky.jpg`) on an airy sky-blue/white canvas (`#d8f0ff → #ffffff`) with rounded white bottom sheet and pill CTA — live across both Flutter APK & Web PWA.
+- **Deep-Ocean Delivery Tracking Redesign:**
+  - Full-width live zoomable Leaflet map at top with floating Back/Share buttons + floating **white ETA card** (`#order · date`, status, bold ETA), overlapping curved **deep-ocean navy drawer** with glowing cyan 4-stage progress track, frosted rider card, In-App Call / Masked Chat, copyable OTP box & itemized bill breakdown.
+- **Glossy Theme-Based Profile Pages & Admin Settings:**
+  - Upgraded **Customer Profile** & **Rider Profile** with gradient hero banners, circular avatar + camera badge, quick stat pills & grouped icon-tile cards.
+  - Upgraded **Admin Settings** with glossy hero header, sticky Save bar, and **hover/tap `!` info tooltip badges** on EVERY input field explaining its exact function.
+- **Admin Email OTP SMTP Settings & Editable Template:**
+  - Configure `smtp_host`, `smtp_port`, `smtp_secure`, `smtp_user`, `smtp_pass`, `smtp_from_name`, `otp_subject`, and `otp_template` (`{{OTP}}`, `{{NAME}}`, `{{STORE}}`, `{{MINS}}`) directly from Admin Panel + **✉ Test Send** button. Direct-sends OTP to the linked email without ever exposing the OTP on the login screen.
+- **Changeable Favicon Across Apps, Manifest & Notifications:**
+  - Added dynamic **`manifest.php`**, wired live Admin-editable favicon into all 3 apps, Web Notification API (`icon` & `badge`), toast cards, and instant live tab refresh on upload.
+- **Auto-Location Always On Open & Order Auto-Redirect:**
+  - Silently refreshes GPS location **every time** the Customer App opens (no one-time/empty-address gate).
+  - Order confirmation popup now **automatically redirects to Track Order (`#track-<id>`)** after a smooth 2-second countdown.

@@ -258,31 +258,8 @@ class FreshDropBgService : Service() {
         val cookie = getCookie(serverUrl)
         if (cookie.isBlank()) return
 
-        // 1) Check incoming masked voice calls (fast: every tick)
-        try {
-            val raw = httpGet("$serverUrl/api/voice.php?action=poll&app=$role", cookie)
-            if (raw != null && raw.trimStart().startsWith("{")) {
-                val obj = JSONObject(raw)
-                if (obj.optBoolean("ok", false)) {
-                    val inc = obj.optJSONObject("incoming")
-                    if (inc != null) {
-                        val cid = inc.optInt("id", 0)
-                        val lastCid = prefs.getInt("last_call_id", 0)
-                        if (cid > 0 && cid != lastCid) {
-                            prefs.edit().putInt("last_call_id", cid).apply()
-                            val peer = inc.optString("peer_name", if (role == "rider") "Customer" else "Delivery Partner")
-                            showOsNotification(
-                                this,
-                                "📞 Incoming Masked Call",
-                                "$peer is calling (number hidden). Tap to answer!",
-                                "#call-$cid",
-                                "call"
-                            )
-                        }
-                    }
-                }
-            }
-        } catch (_: Throwable) {}
+        // 1) Incoming calls no longer trigger an OS notification (v13 user request);
+        //    only Order & Masked Chat notifications are shown in the notification shade.
 
         // 2) Check new notifications (every 2nd tick ~9s)
         if (tick % 2 == 0) {
