@@ -10,8 +10,8 @@ void main() {
     DeviceOrientation.landscapeRight,
   ]);
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.light,
+    statusBarColor: Color(0xFFFFFFFF),
+    statusBarIconBrightness: Brightness.dark,
     systemNavigationBarColor: Color(0xFFFFFFFF),
     systemNavigationBarIconBrightness: Brightness.dark,
   ));

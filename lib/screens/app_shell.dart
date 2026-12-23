@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
@@ -20,6 +21,8 @@ class AppShell extends StatefulWidget {
 }
 
 class _AppShellState extends State<AppShell> {
+  static const _native = MethodChannel('com.freshdrop.app/native');
+
   InAppWebViewController? _web;
   PullToRefreshController? _pullCtl;
   StreamSubscription<List<ConnectivityResult>>? _connSub;
@@ -28,11 +31,25 @@ class _AppShellState extends State<AppShell> {
   bool _loadErr = false;
   Position? _pos;
 
+  // Quick Controls Pill: HIDDEN by default, draggable & saved per user
+  bool _showControls = false;
+  double _ctlX = 14;
+  double _ctlY = 120;
+  bool _ctlPosReady = false;
+
   String get _entryUrl => '${widget.serverUrl}/${widget.role == 'rider' ? 'rider' : 'customer'}/';
 
   @override
   void initState() {
     super.initState();
+    _loadControlPrefs();
+    _native.setMethodCallHandler((call) async {
+      if (call.method == 'openRoute') {
+        final route = call.arguments?.toString() ?? '';
+        await _openDeepRoute(route);
+      }
+      return null;
+    });
     _pullCtl = PullToRefreshController(
       settings: PullToRefreshSettings(color: const Color(0xFF007FFD)),
       onRefresh: () async {
@@ -51,6 +68,63 @@ class _AppShellState extends State<AppShell> {
       }
     });
     _autoDetectGps();
+    _syncBgService('');
+  }
+
+  Future<void> _loadControlPrefs() async {
+    final prefs = await SharedPreferences.getInstance();
+    final keyPrefix = 'fd_ctl_${widget.role}';
+    if (mounted) {
+      setState(() {
+        _showControls = prefs.getBool('${keyPrefix}_show') ?? false;
+        _ctlX = prefs.getDouble('${keyPrefix}_x') ?? 14;
+        _ctlY = prefs.getDouble('${keyPrefix}_y') ?? 120;
+        _ctlPosReady = true;
+      });
+    }
+  }
+
+  Future<void> _saveControlVisible(bool on) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('fd_ctl_${widget.role}_show', on);
+    if (mounted) setState(() => _showControls = on);
+  }
+
+  Future<void> _saveControlPos(double x, double y) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble('fd_ctl_${widget.role}_x', x);
+    await prefs.setDouble('fd_ctl_${widget.role}_y', y);
+  }
+
+  Future<void> _syncBgService(String csrf) async {
+    try {
+      await _native.invokeMethod('syncAuth', {
+        'serverUrl': widget.serverUrl,
+        'role': widget.role,
+        'csrf': csrf,
+      });
+    } catch (_) {}
+  }
+
+  Future<void> _openDeepRoute(String route) async {
+    if (route.isEmpty || _web == null) return;
+    final safe = route.replaceAll("'", "\\'").replaceAll('\n', '');
+    try {
+      await _web!.evaluateJavascript(source: '''
+        (function(){
+          var r = '$safe';
+          if (r.indexOf('#call-') === 0) {
+            if (window.FDCallChat && typeof window.FDCallChat.pollNow === 'function') {
+              window.FDCallChat.pollNow();
+            }
+          } else if (r.indexOf('#') === 0) {
+            location.hash = r;
+          } else if (r.indexOf('http') === 0) {
+            location.href = r;
+          }
+        })();
+      ''');
+    } catch (_) {}
   }
 
   Future<void> _autoDetectGps() async {
@@ -100,6 +174,9 @@ class _AppShellState extends State<AppShell> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('fd_role');
     await WakelockPlus.disable().catchError((_) {});
+    try {
+      await _native.invokeMethod('stopBgService');
+    } catch (_) {}
     if (!mounted) return;
     Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const RoleScreen()));
   }
@@ -149,6 +226,11 @@ class _AppShellState extends State<AppShell> {
                 onTap: () { Navigator.pop(ctx); setState(() => _loadErr = false); _web?.reload(); },
               ),
               ListTile(
+                leading: const Icon(Icons.visibility_off_outlined, color: Color(0xFF64748B)),
+                title: const Text('Hide Floating Pill (Re-enable in Profile)', style: TextStyle(fontWeight: FontWeight.w700)),
+                onTap: () { Navigator.pop(ctx); _saveControlVisible(false); },
+              ),
+              ListTile(
                 leading: const Icon(Icons.home_outlined, color: Color(0xFF64748B)),
                 title: const Text('Go to Home Screen', style: TextStyle(fontWeight: FontWeight.w700)),
                 onTap: () { Navigator.pop(ctx); _web?.loadUrl(urlRequest: URLRequest(url: WebUri(_entryUrl))); },
@@ -162,6 +244,7 @@ class _AppShellState extends State<AppShell> {
 
   Future<void> _injectBridge(InAppWebViewController c) async {
     await c.evaluateJavascript(source: '''
+      if (document.body) document.body.classList.add('in-flutter');
       window.FDNative = {
         platform: 'flutter',
         role: '${widget.role}',
@@ -170,10 +253,30 @@ class _AppShellState extends State<AppShell> {
         switchRole: function() { window.flutter_inappwebview?.callHandler('switchRole'); },
         requestCallPermissions: function() { window.flutter_inappwebview?.callHandler('requestCallPerms'); },
         openExternal: function(url) { window.flutter_inappwebview?.callHandler('openExternal', String(url || '')); },
-        getLocation: function() { return window.flutter_inappwebview?.callHandler('getLocation'); }
+        getLocation: function() { return window.flutter_inappwebview?.callHandler('getLocation'); },
+        notify: function(title, body, route, kind) {
+          return window.flutter_inappwebview?.callHandler('notify', String(title || 'FreshDrop'), String(body || ''), String(route || ''), String(kind || 'info'));
+        },
+        setControlsVisible: function(on) {
+          return window.flutter_inappwebview?.callHandler('setControlsVisible', !!on);
+        },
+        syncAuth: function(csrf) {
+          return window.flutter_inappwebview?.callHandler('syncAuth', String(csrf || ''));
+        }
       };
+      (function(){
+        var tok = (window.BOOT && window.BOOT.csrf) || window.csrf || '';
+        window.FDNative.syncAuth(tok);
+      })();
     ''');
     if (_pos != null) await _injectGps(_pos!);
+    try {
+      final pending = await _native.invokeMethod<String>('consumePendingRoute');
+      if (pending != null && pending.isNotEmpty) {
+        await Future.delayed(const Duration(milliseconds: 600));
+        await _openDeepRoute(pending);
+      }
+    } catch (_) {}
   }
 
   @override
@@ -185,6 +288,10 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
+    final size = MediaQuery.of(context).size;
+    final clampedX = _ctlX.clamp(8.0, (size.width - 52.0).clamp(8.0, double.infinity));
+    final clampedY = _ctlY.clamp(8.0, (size.height - 150.0).clamp(8.0, double.infinity));
+
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
@@ -207,13 +314,22 @@ class _AppShellState extends State<AppShell> {
         }
       },
       child: Scaffold(
+        backgroundColor: Colors.white,
         body: SafeArea(
+          bottom: true,
+          top: true,
           child: Stack(
             children: [
               if (!_offline && !_loadErr)
                 InAppWebView(
                   initialUrlRequest: URLRequest(url: WebUri(_entryUrl)),
                   pullToRefreshController: _pullCtl,
+                  initialUserScripts: UnmodifiableListView<UserScript>([
+                    UserScript(
+                      source: "if(document.body){document.body.classList.add('in-flutter');}document.addEventListener('DOMContentLoaded',function(){document.body&&document.body.classList.add('in-flutter');});",
+                      injectionTime: UserScriptInjectionTime.AT_DOCUMENT_END,
+                    ),
+                  ]),
                   initialSettings: InAppWebViewSettings(
                     javaScriptEnabled: true,
                     domStorageEnabled: true,
@@ -228,7 +344,7 @@ class _AppShellState extends State<AppShell> {
                     allowFileAccessFromFileURLs: true,
                     allowUniversalAccessFromFileURLs: true,
                     transparentBackground: false,
-                    userAgent: 'FreshDropFlutter/8.0',
+                    userAgent: 'FreshDropFlutter/9.0',
                   ),
                   onWebViewCreated: (c) {
                     _web = c;
@@ -257,6 +373,27 @@ class _AppShellState extends State<AppShell> {
                     c.addJavaScriptHandler(handlerName: 'getLocation', callback: (_) async {
                       await _autoDetectGps();
                       return _pos == null ? null : {'lat': _pos!.latitude, 'lng': _pos!.longitude};
+                    });
+                    c.addJavaScriptHandler(handlerName: 'notify', callback: (args) async {
+                      try {
+                        await _native.invokeMethod('showNotification', {
+                          'title': args.isNotEmpty ? args[0].toString() : 'FreshDrop',
+                          'body': args.length > 1 ? args[1].toString() : '',
+                          'route': args.length > 2 ? args[2].toString() : '',
+                          'kind': args.length > 3 ? args[3].toString() : 'info',
+                        });
+                      } catch (_) {}
+                      return true;
+                    });
+                    c.addJavaScriptHandler(handlerName: 'setControlsVisible', callback: (args) async {
+                      final on = args.isNotEmpty && args[0] == true;
+                      await _saveControlVisible(on);
+                      return true;
+                    });
+                    c.addJavaScriptHandler(handlerName: 'syncAuth', callback: (args) async {
+                      final csrf = args.isNotEmpty ? args[0].toString() : '';
+                      await _syncBgService(csrf);
+                      return true;
                     });
                   },
                   onLoadStart: (_, __) {
@@ -357,24 +494,34 @@ class _AppShellState extends State<AppShell> {
                   ),
                 ),
 
-              // Subtle floating control pill (switch Customer <-> Driver, re-detect GPS, reload)
-              Positioned(
-                right: 12,
-                top: 84,
-                child: Material(
-                  color: const Color(0xFF002E6E).withValues(alpha: 0.72),
-                  borderRadius: BorderRadius.circular(99),
-                  elevation: 4,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(99),
-                    onTap: _openQuickMenu,
-                    child: const Padding(
-                      padding: EdgeInsets.all(8),
-                      child: Icon(Icons.tune_rounded, color: Colors.white, size: 18),
+              // Draggable Quick Controls Pill — HIDDEN by default, toggled in Profile/Settings
+              if (_ctlPosReady && _showControls)
+                Positioned(
+                  right: clampedX,
+                  top: clampedY,
+                  child: GestureDetector(
+                    onPanUpdate: (d) {
+                      setState(() {
+                        _ctlX = (_ctlX - d.delta.dx).clamp(8.0, (size.width - 52.0).clamp(8.0, double.infinity));
+                        _ctlY = (_ctlY + d.delta.dy).clamp(8.0, (size.height - 150.0).clamp(8.0, double.infinity));
+                      });
+                    },
+                    onPanEnd: (_) => _saveControlPos(_ctlX, _ctlY),
+                    child: Material(
+                      color: const Color(0xFF002E6E).withValues(alpha: 0.85),
+                      borderRadius: BorderRadius.circular(99),
+                      elevation: 6,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(99),
+                        onTap: _openQuickMenu,
+                        child: const Padding(
+                          padding: EdgeInsets.all(10),
+                          child: Icon(Icons.tune_rounded, color: Colors.white, size: 19),
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
             ],
           ),
         ),

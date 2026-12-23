@@ -87,44 +87,60 @@ class _RoleScreenState extends State<RoleScreen> {
     required List<Color> gradient,
     required VoidCallback onTap,
     required String badge,
+    String? bgImage,
   }) {
     return InkWell(
       borderRadius: BorderRadius.circular(24),
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: gradient),
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: [BoxShadow(color: gradient.last.withValues(alpha: 0.35), blurRadius: 20, offset: const Offset(0, 10))],
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 62,
-              height: 62,
-              decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(18)),
-              child: Icon(icon, color: Colors.white, size: 32),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.24), borderRadius: BorderRadius.circular(99)),
-                    child: Text(badge, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800)),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: gradient),
+            boxShadow: [BoxShadow(color: gradient.last.withValues(alpha: 0.35), blurRadius: 20, offset: const Offset(0, 10))],
+          ),
+          child: Stack(
+            children: [
+              if (bgImage != null)
+                Positioned.fill(
+                  child: Opacity(
+                    opacity: 0.22,
+                    child: Image.asset(bgImage, fit: BoxFit.cover),
                   ),
-                  const SizedBox(height: 6),
-                  Text(title, style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 3),
-                  Text(subtitle, style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 12.5)),
-                ],
+                ),
+              Padding(
+                padding: const EdgeInsets.all(20),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 62,
+                      height: 62,
+                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.22), borderRadius: BorderRadius.circular(18)),
+                      child: Icon(icon, color: Colors.white, size: 32),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.25), borderRadius: BorderRadius.circular(99)),
+                            child: Text(badge, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800)),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(title, style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
+                          const SizedBox(height: 3),
+                          Text(subtitle, style: TextStyle(color: Colors.white.withValues(alpha: 0.92), fontSize: 12.5)),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white, size: 20),
+                  ],
+                ),
               ),
-            ),
-            const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white, size: 20),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -202,6 +218,7 @@ class _RoleScreenState extends State<RoleScreen> {
                   icon: Icons.water_drop_rounded,
                   gradient: const [Color(0xFF06ABFF), Color(0xFF005BD1)],
                   onTap: () => _pickRole('customer'),
+                  bgImage: 'assets/images/hero.jpg',
                 ),
                 const SizedBox(height: 16),
                 _roleCard(
@@ -211,6 +228,7 @@ class _RoleScreenState extends State<RoleScreen> {
                   icon: Icons.delivery_dining_rounded,
                   gradient: const [Color(0xFF10B981), Color(0xFF047857)],
                   onTap: () => _pickRole('rider'),
+                  bgImage: 'assets/images/rider_banner.jpg',
                 ),
                 const Spacer(),
                 Text(
@@ -220,7 +238,7 @@ class _RoleScreenState extends State<RoleScreen> {
                 ),
                 const SizedBox(height: 4),
                 const Text(
-                  'You can switch roles anytime from the floating button inside the app.',
+                  'Switch roles anytime from Profile / Settings inside the app.',
                   style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8)),
                   textAlign: TextAlign.center,
                 ),

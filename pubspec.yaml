@@ -1,7 +1,7 @@
 name: freshdrop_app
 description: FreshDrop — Pure Water, Healthy Life (Customer & Delivery Partner native Flutter app backed by PHP/MySQL).
 publish_to: "none"
-version: 8.0.0+8
+version: 9.0.0+9
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
@@ -27,3 +27,4 @@ flutter:
   assets:
     - assets/images/logo.png
     - assets/images/hero.jpg
+    - assets/images/rider_banner.jpg

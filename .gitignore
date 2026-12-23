@@ -9,3 +9,6 @@ android/build/
 ios/Pods/
 ios/.symlinks/
 .DS_Store
+
+android/app/freshdrop-release.jks
+android/key.properties
